@@ -1,46 +1,27 @@
-@file:OptIn(ExperimentalWasmDsl::class)
-
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
-    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.kotlin.jvm)
+    `maven-publish`
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_1_8
+    targetCompatibility = JavaVersion.VERSION_1_8
+    withSourcesJar()
 }
 
 kotlin {
     explicitApi()
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_1_8)
+    }
+}
 
-    androidNativeArm32()
-    androidNativeArm64()
-    androidNativeX64()
-    androidNativeX86()
-
-    iosArm64()
-    iosSimulatorArm64()
-    iosX64()
-
-    js().nodejs()
-
-    jvm()
-
-    linuxArm64()
-    linuxX64()
-
-    macosArm64()
-
-    mingwX64()
-
-    tvosArm64()
-    tvosSimulatorArm64()
-
-    wasmJs().nodejs()
-    wasmWasi().nodejs()
-
-    watchosArm64()
-    watchosDeviceArm64()
-    watchosSimulatorArm64()
-
-    applyDefaultHierarchyTemplate()
-
-    @OptIn(org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation::class)
-    abiValidation()
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            from(components["java"])
+        }
+    }
 }

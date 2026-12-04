@@ -1,7 +1,10 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.buildconfig)
     alias(libs.plugins.gradle.plugin)
+    `maven-publish`
 }
 
 sourceSets {
@@ -15,15 +18,27 @@ sourceSets {
     }
 }
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+    withSourcesJar()
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
 dependencies {
     implementation(libs.kotlin.gradle.plugin.api)
     testImplementation(libs.kotlin.test.junit5)
 }
 
 buildConfig {
-    packageName(project.group.toString())
+    packageName("io.github.t31n.packageprivate")
 
-    buildConfigField("String", "KOTLIN_PLUGIN_ID", "\"${rootProject.group}\"")
+    buildConfigField("String", "KOTLIN_PLUGIN_ID", "\"io.github.t31n.packageprivate\"")
 
     val pluginProject = project(":compiler-plugin")
     buildConfigField("String", "KOTLIN_PLUGIN_GROUP", "\"${pluginProject.group}\"")
@@ -40,11 +55,11 @@ buildConfig {
 
 gradlePlugin {
     plugins {
-        create("SimplePlugin") {
-            id = rootProject.group.toString()
-            displayName = "SimplePlugin"
-            description = "SimplePlugin"
-            implementationClass = "org.jetbrains.kotlin.compiler.plugin.template.SimpleGradlePlugin"
+        create("packagePrivate") {
+            id = "io.github.t31n.packageprivate"
+            displayName = "Kotlin Package Private"
+            description = "Adds Java-like @PackagePrivate visibility enforcement to Kotlin via a K2 compiler plugin."
+            implementationClass = "io.github.t31n.packageprivate.PackagePrivateGradlePlugin"
         }
     }
 }

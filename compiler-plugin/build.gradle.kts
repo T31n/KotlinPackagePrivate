@@ -1,20 +1,13 @@
-@file:OptIn(ExperimentalWasmDsl::class)
-
-import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
-import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinUsages
-import org.jetbrains.kotlin.gradle.targets.wasm.d8.D8EnvSpec
-import org.jetbrains.kotlin.gradle.targets.wasm.d8.D8Plugin
+import org.gradle.api.component.AdhocComponentWithVariants
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.buildconfig)
     alias(libs.plugins.gradle.java.test.fixtures)
-    alias(libs.plugins.node.gradle)
     alias(libs.plugins.gradle.idea)
+    `maven-publish`
 }
-
-project.plugins.apply(D8Plugin::class.java)
 
 val testDataDir = layout.projectDirectory.dir("testData")
 val testGenDirectory = layout.buildDirectory.dir("test-gen")
@@ -33,6 +26,12 @@ sourceSets {
     }
 }
 
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+    withSourcesJar()
+}
+
 idea {
     // This is needed until IDEA fixes IDEA-339729.
     module.generatedSourceDirs.add(testGenDirectory.get().asFile)
@@ -45,13 +44,6 @@ val annotationsRuntimeClasspath = configurations.dependencyScope("annotationsRun
 }
 val annotationsJvmRuntimeClasspath = configurations.resolvable("annotationsJvmRuntimeClasspath") {
     extendsFrom(annotationsRuntimeClasspath)
-}
-val annotationsJsRuntimeClasspath = configurations.resolvable("annotationsJsRuntimeClasspath") {
-    extendsFrom(annotationsRuntimeClasspath)
-    attributes {
-        attribute(Usage.USAGE_ATTRIBUTE, objects.named(KotlinUsages.KOTLIN_RUNTIME))
-        attribute(KotlinPlatformType.attribute, KotlinPlatformType.js)
-    }
 }
 
 dependencies {
@@ -71,9 +63,6 @@ dependencies {
     testArtifacts(libs.kotlin.test)
     testArtifacts(libs.kotlin.script.runtime)
     testArtifacts(libs.kotlin.annotations.jvm)
-
-    testArtifacts(libs.kotlin.stdlib.js)
-    testArtifacts(libs.kotlin.test.js)
 }
 
 buildConfig {
@@ -81,20 +70,18 @@ buildConfig {
         internalVisibility = true
     }
 
-    packageName(group.toString())
-    buildConfigField("String", "KOTLIN_PLUGIN_ID", "\"${rootProject.group}\"")
+    packageName("io.github.t31n.packageprivate")
+    buildConfigField("String", "KOTLIN_PLUGIN_ID", "\"io.github.t31n.packageprivate\"")
 }
 
 tasks.test {
     dependsOn(testArtifacts)
     dependsOn(annotationsJvmRuntimeClasspath)
-    dependsOn(annotationsJsRuntimeClasspath)
 
     useJUnitPlatform()
     workingDir = rootDir
 
     systemProperty("annotationsRuntime.jvm.classpath", annotationsJvmRuntimeClasspath.get().asPath)
-    systemProperty("annotationsRuntime.js.classpath", annotationsJsRuntimeClasspath.get().asPath)
 
     // Properties required to run the internal test framework.
     setLibraryProperty("org.jetbrains.kotlin.test.kotlin-stdlib", "kotlin-stdlib")
@@ -106,23 +93,25 @@ tasks.test {
 
     systemProperty("idea.ignore.disabled.plugins", "true")
     systemProperty("idea.home.path", rootDir)
-
-    // Properties required to run JS tests from the internal test framework.
-    val d8EnvSpec = project.the<D8EnvSpec>()
-    with(d8EnvSpec) { dependsOn(project.d8SetupTaskProvider) }
-
-    setLibraryProperty("org.jetbrains.kotlin.test.kotlin-stdlib-js", "kotlin-stdlib-js")
-    setLibraryProperty("org.jetbrains.kotlin.test.kotlin-test-js", "kotlin-test-js")
-
-    systemProperty("javascript.engine.path.V8", d8EnvSpec.executable.get())
-    systemProperty("javascript.engine.path.repl", "${layout.projectDirectory.file("repl.js").asFile}")
-    systemProperty("kotlin.js.test.root.out.dir", "${layout.buildDirectory.get().asFile}/js-test-output")
 }
 
 kotlin {
     compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
         optIn.add("org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi")
-        optIn.add("org.jetbrains.kotlin.ir.symbols.UnsafeDuringIrConstructionAPI")
+        freeCompilerArgs.add("-Xcontext-parameters")
+    }
+}
+
+val javaComponent = components["java"] as AdhocComponentWithVariants
+javaComponent.withVariantsFromConfiguration(configurations["testFixturesApiElements"]) { skip() }
+javaComponent.withVariantsFromConfiguration(configurations["testFixturesRuntimeElements"]) { skip() }
+
+publishing {
+    publications {
+        create<MavenPublication>("maven") {
+            from(javaComponent)
+        }
     }
 }
 
@@ -134,7 +123,7 @@ val generateTests = tasks.register<JavaExec>("generateTests") {
         .withPropertyName("generatedTests")
 
     classpath = sourceSets.testFixtures.get().runtimeClasspath
-    mainClass.set("org.jetbrains.kotlin.compiler.plugin.template.GenerateTestsKt")
+    mainClass.set("io.github.t31n.packageprivate.GenerateTestsKt")
     workingDir = rootDir
     args(
         listOf(
