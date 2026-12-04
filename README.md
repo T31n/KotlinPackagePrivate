@@ -23,7 +23,7 @@ Declarations annotated with `@PackagePrivate` are accessible **only from Kotlin 
 
 ## Using in an Android / Kotlin Project (via JitPack)
 
-> **Kotlin Version:** This plugin is built against **Kotlin `2.3.21`**. Make sure your project uses a compatible Kotlin `2.3.x` version (or update `kotlin` in [gradle/libs.versions.toml](gradle/libs.versions.toml)).
+> **Kotlin Version:** This plugin is built against **Kotlin `2.4.10`**. Make sure your project uses a compatible Kotlin `2.4.x` version (or update `kotlin` in [gradle/libs.versions.toml](gradle/libs.versions.toml)).
 
 Replace `<TAG>` with your GitHub release tag (for example `0.1.0`).
 

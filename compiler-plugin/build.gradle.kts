@@ -99,7 +99,6 @@ kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)
         optIn.add("org.jetbrains.kotlin.compiler.plugin.ExperimentalCompilerApi")
-        freeCompilerArgs.add("-Xcontext-parameters")
     }
 }
 
