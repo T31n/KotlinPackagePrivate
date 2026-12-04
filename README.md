@@ -67,6 +67,8 @@ plugins {
 
 The Gradle plugin automatically attaches both the K2 compiler plugin and the `@PackagePrivate` annotation dependency.
 
+> **Multi-module projects:** Apply `io.github.t31n.packageprivate` to every Kotlin/Android module that defines **or** consumes `@PackagePrivate` declarations (or auto-apply it from your root `build.gradle.kts` / convention plugins).
+
 ### 3. Usage in Kotlin
 
 ```kotlin
@@ -84,6 +86,21 @@ class FeatureRepository @PackagePrivate constructor() {
     var cachedCount: Int = 0
 }
 ```
+
+---
+
+## IDE Support (Android Studio / IntelliJ IDEA)
+
+Gradle builds always enforce `@PackagePrivate` automatically. To also see **live red error underlines in the editor**, enable third-party K2 compiler plugins in your IDE (disabled by default in JetBrains IDEs):
+
+1. Ensure **K2 Mode** is enabled under **Settings → Languages & Frameworks → Kotlin**.
+2. Disable the bundled-only plugin restriction using either option:
+   - **Registry:** Press `Shift` twice → search **`Registry...`** → find `kotlin.k2.only.bundled.compiler.plugins.enabled` → **uncheck** it.
+   - **Custom Properties:** Go to **Help → Edit Custom Properties...** and add:
+     ```properties
+     kotlin.k2.only.bundled.compiler.plugins.enabled=false
+     ```
+3. **Restart** Android Studio / IntelliJ IDEA and run a Gradle Sync.
 
 ---
 
