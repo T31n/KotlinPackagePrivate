@@ -40,7 +40,7 @@ pluginManagement {
     resolutionStrategy {
         eachPlugin {
             if (requested.id.id == "io.github.t31n.packageprivate") {
-                useModule("com.github.t31n.kotlin-package-private:gradle-plugin:${requested.version}")
+                useModule("com.github.T31n.KotlinPackagePrivate:gradle-plugin:${requested.version}")
             }
         }
     }
